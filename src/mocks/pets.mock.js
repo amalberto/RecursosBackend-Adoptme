@@ -17,3 +17,18 @@ export const generatePets = (count = 50) => {
     }
     return pets;
 };
+
+export const generatePetsForInsert = (count = 50) => {
+    const pets = [];
+    for (let i = 0; i < count; i++) {
+        pets.push({
+            name: faker.animal.petName(),
+            specie: SPECIES[Math.floor(Math.random() * SPECIES.length)],
+            birthDate: faker.date.past({ years: 10 }),
+            adopted: false,
+            owner: null,
+            image: faker.image.url(),
+        });
+    }
+    return pets;
+};
