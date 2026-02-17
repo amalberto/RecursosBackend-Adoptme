@@ -22,4 +22,8 @@ export default class Users {
     delete = (id) =>{
         return userModel.findByIdAndDelete(id);
     }
+
+    saveMany = (docs) => {
+        return userModel.insertMany(docs);
+    }
 }
