@@ -9,7 +9,7 @@ export const generateUsers = async (count = 50) => {
             _id: faker.database.mongodbObjectId(),
             first_name: faker.person.firstName(),
             last_name: faker.person.lastName(),
-            email: faker.internet.email(),
+            email: `user_${i}_${Date.now()}@mock.fake`,
             password: hashedPassword,
             role: Math.random() > 0.5 ? 'admin' : 'user',
             pets: [],
