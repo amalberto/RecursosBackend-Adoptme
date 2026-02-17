@@ -11,7 +11,8 @@ router.get('/mockingpets', (req, res) => {
 });
 
 router.get('/mockingusers', async (req, res) => {
-    const count = parseInt(req.query.count) || 50;
+    const parsed = Number(req.query.count);
+    const count = Number.isFinite(parsed) && parsed >= 0 ? parsed : 50;
     const users = await generateUsers(count);
     res.send({ status: 'success', payload: users });
 });
