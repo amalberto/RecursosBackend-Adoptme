@@ -1,0 +1,45 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adoptme-api
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      MONGO_URL: mongodb://mongo:27017/adoptme
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7
+    container_name: adoptme-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adoptme-test
+    environment:
+      MONGO_URL: mongodb://mongo:27017/adoptme-test
+    depends_on:
+      mongo:
+        condition: service_healthy
+    command: npm test
+    profiles:
+      - test
+
+volumes:
+  mongo_data:
