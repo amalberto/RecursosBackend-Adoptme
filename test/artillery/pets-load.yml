@@ -1,0 +1,22 @@
+config:
+  target: "http://localhost:8080"
+  phases:
+    - duration: 30
+      arrivalRate: 5
+      name: warmup
+    - duration: 60
+      arrivalRate: 15
+      name: sustained-load
+
+scenarios:
+  - name: pets-read-flow
+    flow:
+      - get:
+          url: "/api/pets"
+      - think: 1
+      - post:
+          url: "/api/pets"
+          json:
+            name: "artillery-pet"
+            specie: "dog"
+            birthDate: "2020-06-14"
