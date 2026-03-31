@@ -41,6 +41,7 @@ const createPetWithImage = async(req,res) =>{
     });
     console.log(pet);
     const result = await petsService.create(pet);
+    res.cookie("cookieServer","success...!!!")
     res.send({status:"success",payload:result})
 }
 export default {

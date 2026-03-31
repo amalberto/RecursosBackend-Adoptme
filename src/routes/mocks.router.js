@@ -5,11 +5,61 @@ import { usersService, petsService } from '../services/index.js';
 
 const router = Router();
 
+/**
+ * @openapi
+ * /api/mocks/mockingpets:
+ *   get:
+ *     summary: Generate 50 mock pets (not persisted)
+ *     tags: [Mocks]
+ *     responses:
+ *       200:
+ *         description: Mock pets generated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     payload:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/Pet'
+ */
 router.get('/mockingpets', (req, res) => {
     const pets = generatePets();
     res.send({ status: 'success', payload: pets });
 });
 
+/**
+ * @openapi
+ * /api/mocks/mockingusers:
+ *   get:
+ *     summary: Generate mock users (default 50, configurable with query count)
+ *     tags: [Mocks]
+ *     parameters:
+ *       - in: query
+ *         name: count
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           example: 50
+ *     responses:
+ *       200:
+ *         description: Mock users generated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     payload:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/User'
+ */
 router.get('/mockingusers', async (req, res) => {
     const parsed = Number(req.query.count);
     const count = Number.isFinite(parsed) && parsed >= 0 ? parsed : 50;
@@ -17,6 +67,59 @@ router.get('/mockingusers', async (req, res) => {
     res.send({ status: 'success', payload: users });
 });
 
+/**
+ * @openapi
+ * /api/mocks/generateData:
+ *   post:
+ *     summary: Generate and persist users and pets into MongoDB
+ *     tags: [Mocks]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               users:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 5
+ *               pets:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 10
+ *     responses:
+ *       200:
+ *         description: Data generated and inserted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiSuccess'
+ *                 - type: object
+ *                   properties:
+ *                     payload:
+ *                       type: object
+ *                       properties:
+ *                         insertedUsers:
+ *                           type: integer
+ *                           example: 5
+ *                         insertedPets:
+ *                           type: integer
+ *                           example: 10
+ *       400:
+ *         description: Invalid input values
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiError'
+ *       500:
+ *         description: Unexpected server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiError'
+ */
 router.post('/generateData', async (req, res) => {
     const { users = 0, pets = 0 } = req.body;
     if (typeof users !== 'number' || typeof pets !== 'number' || users < 0 || pets < 0) {
