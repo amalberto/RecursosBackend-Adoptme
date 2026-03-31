@@ -51,3 +51,117 @@ npm install
 cp .env.example .env   # completar MONGO_URL con tu conexión
 npm start
 ```
+
+## Docker
+
+### Levantar API + MongoDB con Docker Compose
+
+```bash
+docker compose up --build
+```
+
+La API queda disponible en:
+
+- `http://localhost:8080`
+
+MongoDB queda disponible en:
+
+- `mongodb://localhost:27017`
+
+### Correr tests de integración con Docker Compose
+
+Los tests usan Mocha + Supertest + Chai y requieren MongoDB. Se ejecutan en un servicio separado con `--profile test`:
+
+```bash
+docker compose --profile test run --rm test
+```
+
+Esto levanta MongoDB, espera que esté listo y luego corre `npm test` dentro del contenedor.
+
+### Detener contenedores
+
+```bash
+docker compose down
+```
+
+### Reconstruir la imagen tras cambios
+
+Cuando modifiques código o dependencias y quieras reflejarlo en la imagen:
+
+```bash
+docker compose up --build
+```
+
+Si quieres reconstruir sin usar cache:
+
+```bash
+docker compose build --no-cache
+docker compose up
+```
+
+### Flujo para subir imagen a Docker Hub
+
+1. Iniciar sesión en Docker Hub:
+
+```bash
+docker login
+```
+
+2. Construir imagen local (reemplazar `TU_USUARIO`):
+
+```bash
+docker build -t TU_USUARIO/adoptme-api:1.0.0 .
+```
+
+3. Subir la imagen:
+
+```bash
+docker push TU_USUARIO/adoptme-api:1.0.0
+```
+
+4. Opcional: marcar también como `latest`:
+
+```bash
+docker tag TU_USUARIO/adoptme-api:1.0.0 TU_USUARIO/adoptme-api:latest
+docker push TU_USUARIO/adoptme-api:latest
+```
+
+### Imagen publicada en Docker Hub
+
+- https://hub.docker.com/r/amalberto/adoptme-api
+
+## Swagger
+
+La documentación interactiva de la API está disponible en:
+
+- `http://localhost:8080/api/docs`
+
+Se documentan los endpoints de:
+
+- Users
+- Sessions
+- Pets
+- Adoptions
+- Mocks
+
+## Artillery
+
+Se incluye escenario base de carga en `test/artillery/pets-load.yml` para endpoints de pets.
+
+### Ejecutar prueba de carga
+
+```bash
+npm run load:test
+```
+
+### Generar reporte JSON
+
+```bash
+npm run load:report
+```
+
+### Generar reporte HTML (desde el JSON)
+
+```bash
+npm run load:html
+```
